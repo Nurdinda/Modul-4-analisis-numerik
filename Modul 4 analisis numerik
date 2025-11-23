@@ -1,0 +1,97 @@
+1. INTERPOLASI LAGRANGE
+import numpy as np
+import matplotlib.pyplot as plt
+
+# DATA TITIK
+x = np.array([1.0, 2.0, 3.0])
+y = np.array([3.0, 8.0, 15.0])
+xp = 2.5   # titik yang ingin dicari nilai f(x)-nya
+
+# FUNGSI INTERPOLASI LAGRANGE
+def lagrange_interpolation(x, y, xp):
+    p = 0.0
+    n = len(x)
+    for i in range(n):
+        L = 1.0
+        for j in range(n):
+            if j != i:
+                L *= (xp - x[j]) / (x[i] - x[j])
+        p += y[i] * L
+    return p
+
+# MENGHITUNG f(2.5)
+L_value = lagrange_interpolation(x, y, xp)
+print("Hasil interpolasi Lagrange f(2.5) =", L_value)
+
+# MEMBUAT KURVA UNTUK PLOT
+xx = np.linspace(1, 3, 200)
+yy = [lagrange_interpolation(x, y, xi) for xi in xx]
+
+# PLOTTING
+plt.figure(figsize=(7,5))
+
+plt.plot(xx, yy)
+plt.scatter(x, y)
+plt.scatter([xp], [L_value])
+plt.title("Interpolasi Lagrange")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.grid(True)
+
+plt.show()
+
+2.  POLINOMIAL NEWTON
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Fungsi selisih terbagi Newton
+def divided_diff(x, y):
+    n = len(x)
+    coef = np.zeros([n, n])
+    coef[:, 0] = y
+
+    for j in range(1, n):
+        for i in range(n - j):
+            coef[i][j] = (coef[i+1][j-1] - coef[i][j-1]) / (x[i+j] - x[i])
+
+    return coef[0]   # koefisien utama
+
+# Fungsi polinomial Newton
+def newton_poly(coef, x_data, x):
+    n = len(coef)
+    p = coef[0]
+    for k in range(1, n):
+        term = coef[k]
+        for j in range(k):
+            term *= (x - x_data[j])
+        p += term
+    return p
+
+# Data titik
+x_data = np.array([1, 2, 3])
+y_data = np.array([3, 8, 15])
+
+# Titik yang ingin dihitung
+x_val = 2.5
+
+# Koefisien Newton
+coef = divided_diff(x_data, y_data)
+
+# Hasil interpolasi
+y_val = newton_poly(coef, x_data, x_val)
+print("Hasil Interpolasi Newton f(2.5) =", y_val)
+
+# Diagram Newton
+x_plot = np.linspace(1, 3, 300)
+y_plot = [newton_poly(coef, x_data, xp) for xp in x_plot]
+
+plt.figure(figsize=(8,5))
+plt.plot(x_plot, y_plot, label="Polinom Newton")
+plt.scatter(x_data, y_data, color='red', label="Titik Data", s=80)
+plt.scatter(x_val, y_val, color='green', s=100, label=f"f({x_val}) = {y_val}")
+plt.xlabel("x")
+plt.ylabel("f(x)")
+plt.title("Diagram Interpolasi Newton")
+plt.legend()
+plt.grid(True)
+plt.show()
